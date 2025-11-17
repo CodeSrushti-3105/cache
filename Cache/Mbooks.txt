@@ -1,0 +1,81 @@
+// Show existing databases
+show databases;
+
+// Create and switch to 'library' database
+use library;
+
+// 1. Create a collection named books
+db.createCollection("books");
+
+// 2. Insert 5 records with field TITLE, DESCRIPTION, BY, URL, TAGS, and LIKES
+db.books.insertMany([
+  { title: "mongodb", description: "A complete guide for MONGODB ATLAS", by: "Sanket Belekar", url: "www.example.com", tags: ["databases", "NoSQL", "MongoDB"], likes: 15000 },
+  { title: "NoSQLoverview", description: "A complete guide for NoSQL", by: "Sanket Belekar", url: "www.example2.com", tags: ["databases", "SQL", "RDBMS"], likes: 15000 },
+  { title: "c++", description: "A complete guide for C++", by: "Raj", url: "www.example3.com", tags: ["databases", "programming", "OOP"], likes: 15000 },
+  { title: "java", description: "A complete guide for JAVA", by: "Sanket Belekar", url: "www.example4.com", tags: ["databases", "programming", "MongoDB"], likes: 15000 },
+  { title: "c#", description: "A complete guide for C#", by: "Sanket Belekar", url: "www.example5.com", tags: ["databases", "programming", "DSA"], likes: 15000 }
+]);
+
+// 3. Insert one more document with additional fields
+db.books.insertOne({
+  title: "c",
+  description: "A complete guide for C Programming Language",
+  by: "Sanket Belekar",
+  url: "www.example5.com",
+  tags: ["basics_of_programming", "programming", "DSA"],
+  likes: 1500,
+  user_name: "tommy_007",
+  comments: "Very nice book"
+});
+db.books.find().pretty();
+
+// 4. Display all documents whose title is 'mongodb'
+db.books.find({ title: "mongodb" }).pretty();
+
+// 5. Display all documents written by 'Raj' or whose title is 'mongodb'
+// ❌ FIXED: $or must be inside {} properly
+db.books.find({ $or: [ { title: "mongodb" }, { by: "Raj" } ] }).pretty();
+
+// 6. Display all documents whose title is 'mongodb' and written by 'Raj'
+db.books.find({ title: "mongodb", by: "Raj" }).pretty();
+
+// 7. Display all documents whose likes are greater than 10
+db.books.find({ likes: { $gt: 10 } }).pretty();
+
+// 8. Display all documents whose likes > 100 and whose title is either 'mongodb' or written by 'Raj'
+db.books.find({
+  likes: { $gt: 100 },
+  $or: [ { title: "mongodb" }, { by: "Raj" } ]
+}).pretty();
+
+// 9. Update the title of 'mongodb' document to 'mongodb overview'
+db.books.updateOne(
+  { title: "mongodb" },
+  { $set: { title: "mongodb overview" } }
+);
+db.books.find().pretty();
+
+// 10. Delete the document titled 'NoSQLoverview'
+db.books.deleteOne({ title: "NoSQLoverview" });
+db.books.find().pretty();
+
+// 11. Display exactly two documents written by 'Raj'
+db.books.find({ by: "Raj" }).limit(2);
+db.books.find().pretty();
+
+// 12. Display the second document published by 'Raj'
+db.books.find({ by: "Raj" }).skip(1).limit(1);
+
+// 13. Display all the books in sorted fashion
+db.books.find().sort({ title: 1 });
+db.books.find().pretty();
+
+// 14. Insert a document using save() method
+db.books.save({
+  title: "Python",
+  description: "Learn Python",
+  by: "Sneha",
+  url: "https://example.com/python",
+  tags: ["programming", "backend"],
+  likes: 40
+});

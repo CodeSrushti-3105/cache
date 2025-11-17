@@ -1,0 +1,75 @@
+-- Create Tables
+CREATE TABLE Stud_Marks (
+    Roll NUMBER PRIMARY KEY,
+    Name VARCHAR2(50),
+    Total_Marks NUMBER(4)
+);
+
+CREATE TABLE Result (
+    Roll NUMBER,
+    Name VARCHAR2(50),
+    Class VARCHAR2(30)
+);
+
+CREATE TABLE Analysis (
+    Class VARCHAR2(30),
+    Count NUMBER
+);
+
+-- Sample Data
+INSERT INTO Stud_Marks VALUES (1, 'Amit', 1450);
+INSERT INTO Stud_Marks VALUES (2, 'Neha', 920);
+INSERT INTO Stud_Marks VALUES (3, 'Ravi', 870);
+INSERT INTO Stud_Marks VALUES (4, 'Kiran', 780);
+INSERT INTO Stud_Marks VALUES (5, 'Pooja', 550);
+COMMIT;
+
+
+CREATE OR REPLACE PROCEDURE proc_Grade IS
+BEGIN
+  -- Loop through each student
+  FOR rec IN (SELECT * FROM Stud_Marks) LOOP
+    DECLARE
+      v_class VARCHAR2(30);
+    BEGIN
+      IF rec.Total_Marks BETWEEN 990 AND 1500 THEN
+        v_class := 'Distinction';
+      ELSIF rec.Total_Marks BETWEEN 900 AND 989 THEN
+        v_class := 'First Class';
+      ELSIF rec.Total_Marks BETWEEN 825 AND 899 THEN
+        v_class := 'Higher Second Class';
+      ELSIF rec.Total_Marks > 600 AND rec.Total_Marks < 825 THEN
+        v_class := 'Pass Class';
+      ELSE
+        v_class := 'Fail';
+      END IF;
+
+      INSERT INTO Result (Roll, Name, Class)
+      VALUES (rec.Roll, rec.Name, v_class);
+    END;
+  END LOOP;
+  COMMIT;
+END;
+/
+
+CREATE OR REPLACE PROCEDURE proc_Analysis IS
+BEGIN
+  DELETE FROM Analysis; -- Optional: Clear old data before inserting new counts
+
+  FOR rec IN (SELECT Class, COUNT(*) AS cnt FROM Result GROUP BY Class) LOOP
+    INSERT INTO Analysis (Class, Count)
+    VALUES (rec.Class, rec.cnt);
+  END LOOP;
+
+  COMMIT;
+END;
+/
+
+BEGIN
+  proc_Grade;
+  proc_Analysis;
+  DBMS_OUTPUT.PUT_LINE('Grade and Analysis procedures executed successfully.');
+END;
+/
+
+

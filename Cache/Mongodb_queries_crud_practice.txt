@@ -1,0 +1,237 @@
+Create a MongoDB database named students_db and perform the following operations on a collection named students:
+Create a collection named students.
+Insert five student records with the following fields: name, age, branch, subjects (array),marks (array of sub-documents containing subject and total), grade, and attendance.
+
+Insert one additional student record with extra fields — address and projects (array of sub-documents containing title and domain).
+Display all students studying in Computer Engineering.
+Display all students sorted by name in ascending order.
+Display the top 3 students with the highest attendance.
+Display students who have “DBMS” as one of their subjects.
+Add a new subject "AI" to Sneha’s subjects array (without duplicates).
+Change the branch of all students having "Information Technology" to "IT".
+Set a new field "status": "Active" for all students whose attendance ≥ 90.
+Increase Rahul’s attendance by 5%.
+Delete all students whose attendance is less than 70.
+Finally, display all remaining documents in the collection using pretty().
+
+show dbs;
+
+use students_db;
+
+db.createCollection("students");
+
+// Insert 5 student records with fields: name, age, branch, subjects, marks (as sub-document), grade, attendance.
+db.students.insertMany([
+    {
+      name: "Raj",
+      age : 19,
+      branch: "Computer",
+      subjects : ["OS", "COA", "DBMS", "C++"],
+      marks : [
+        {subject: "COA", total : 45},
+        {subject: "DBMS", total : 48},
+        {subject: "OS", total : 32},
+      ],
+      grade : "O",
+      attendance :98.45,
+    },
+    {
+      name: "Manish",
+      age : 21,
+      branch: "Civil",
+      subjects : ["OOPCG", "COA", "DELD", "C"],
+      marks : [
+        {subject: "OOPCG", total : 45},
+        {subject: "COA", total : 48},
+        {subject: "DELD", total : 32},
+      ],
+      grade : "A",
+      attendance :95,
+    },
+    {
+      name: "Raj",
+      age : 22,
+      branch: "Mechanical",
+      subjects : ["Compiler Design", "Descrete Mathematics", "TOC", "Android Development"],
+      marks : [
+        {subject: "Descrete Mathematics", total : 47},
+        {subject: "TOC", total : 19},
+        {subject: "Compiler Design", total : 34},
+      ],
+      grade : "B",
+      attendance :78.45,
+    },
+    {
+      name: "Vikas",
+      age : 19,
+      branch: "R&A",
+      subjects : ["OS", "COA", "DBMS", "C++"],
+      marks : [
+        {subject: "COA", total : 22},
+        {subject: "DBMS", total : 42},
+        {subject: "OS", total : 36},
+      ],
+      grade : "B",
+      attendance :84.5,
+    },
+    {
+      name: "Rahul",
+      age : 19,
+      branch: "AIDS",
+      subjects : ["OS", "COA", "DBMS", "C++"],
+      marks : [
+        {subject: "COA", total : 15},
+        {subject: "DBMS", total : 38},
+        {subject: "OS", total : 42},
+      ],
+      grade : "C",
+      attendance :65,
+    },
+  ]);
+  db.students.find();
+
+// Insert one more student with additional fields — address and projects (array of sub-documents).
+db.students.insertOne({
+  name: "Sneha",
+      age : 19,
+      branch: "Information Technology",
+      subjects : ["OS", "COA", "DBMS", "C++"],
+      marks : [
+        {subject: "COA", total : 36},
+        {subject: "DBMS", total : 38},
+        {subject: "OS", total : 42},
+      ],
+      grade : "A",
+      attendance :75,
+      address : "Sector 49, Gurgaon, Delhi",
+      projects : [
+          {title : "AI based answersheet analyser.", domain : "AIML"},
+          {title : "Doctor appointment booking system.", domain : "Full-stack Web Development"},
+        ]
+});
+db.students.find();
+
+// Display all students studying in Computer Engineering.
+db.students.find({branch: "Computer"});
+
+// Display all students sorted by name in ascending order.
+db.students.find().sort({name : 1});
+
+// Display the top 3 students with highest attendance.
+db.students.find().sort({attendance: -1}).limit(3);
+
+// Display students who have “DBMS” as one of their subjects.
+db.students.find({subjects : {$in : ["DBMS"]}});
+
+// Add a new subject "AI" to Sneha’s subjects array.
+db.students.updateOne(
+  { name: "Sneha" },
+  { $addToSet: { subjects: "AI" } }
+);
+db.students.find().pretty();
+
+// Change branch of all students having "Information Technology" to "IT"
+db.students.updateMany(
+    {branch: "Information Technology"},
+    {$set:{branch : "IT"}}
+  )
+db.students.find().pretty();
+
+// Set a new field "status": "Active" for all students whose attendance ≥ 90.
+db.students.updateMany(
+  {attendance:{$gte : 90}},
+  {$set: {status: "active"}}
+);
+db.students.find().pretty();
+
+// Increase Rahul’s attendance by 5%.
+db.students.updateOne(
+  {name : "Rahul"},
+  {$set : {attendance: 1.05}}
+  );
+db.students.find().pretty();
+
+// Delete all students whose attendance is less than 70
+db.students.deleteMany(
+  {attendance : {$lt : 70}}  
+);
+
+db.students.find().pretty();
+
+---------------------------- output -----------------------------
+
+switched to db students_db
+{ "ok" : 1 }
+{
+	"acknowledged" : true,
+	"insertedIds" : [
+		ObjectId("6912d44f0ff8dc9f1ad119bb"),
+		ObjectId("6912d44f0ff8dc9f1ad119bc"),
+		ObjectId("6912d44f0ff8dc9f1ad119bd"),
+		ObjectId("6912d44f0ff8dc9f1ad119be"),
+		ObjectId("6912d44f0ff8dc9f1ad119bf")
+	]
+}
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{
+	"acknowledged" : true,
+	"insertedId" : ObjectId("6912d44f0ff8dc9f1ad119c0")
+}
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "Information Technology", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "Information Technology", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "Information Technology", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "acknowledged" : true, "matchedCount" : 1, "modifiedCount" : 1 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "Information Technology", "subjects" : [ "OS", "COA", "DBMS", "C++", "AI" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "acknowledged" : true, "matchedCount" : 1, "modifiedCount" : 1 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "IT", "subjects" : [ "OS", "COA", "DBMS", "C++", "AI" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "acknowledged" : true, "matchedCount" : 2, "modifiedCount" : 2 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 65 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "IT", "subjects" : [ "OS", "COA", "DBMS", "C++", "AI" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "acknowledged" : true, "matchedCount" : 1, "modifiedCount" : 1 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bf"), "name" : "Rahul", "age" : 19, "branch" : "AIDS", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 15 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "C", "attendance" : 1.05 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "IT", "subjects" : [ "OS", "COA", "DBMS", "C++", "AI" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }
+{ "acknowledged" : true, "deletedCount" : 1 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bb"), "name" : "Raj", "age" : 19, "branch" : "Computer", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 45 }, { "subject" : "DBMS", "total" : 48 }, { "subject" : "OS", "total" : 32 } ], "grade" : "O", "attendance" : 98.45, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bc"), "name" : "Manish", "age" : 21, "branch" : "Civil", "subjects" : [ "OOPCG", "COA", "DELD", "C" ], "marks" : [ { "subject" : "OOPCG", "total" : 45 }, { "subject" : "COA", "total" : 48 }, { "subject" : "DELD", "total" : 32 } ], "grade" : "A", "attendance" : 95, "status" : "active" }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119bd"), "name" : "Raj", "age" : 22, "branch" : "Mechanical", "subjects" : [ "Compiler Design", "Descrete Mathematics", "TOC", "Android Development" ], "marks" : [ { "subject" : "Descrete Mathematics", "total" : 47 }, { "subject" : "TOC", "total" : 19 }, { "subject" : "Compiler Design", "total" : 34 } ], "grade" : "B", "attendance" : 78.45 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119be"), "name" : "Vikas", "age" : 19, "branch" : "R&A", "subjects" : [ "OS", "COA", "DBMS", "C++" ], "marks" : [ { "subject" : "COA", "total" : 22 }, { "subject" : "DBMS", "total" : 42 }, { "subject" : "OS", "total" : 36 } ], "grade" : "B", "attendance" : 84.5 }
+{ "_id" : ObjectId("6912d44f0ff8dc9f1ad119c0"), "name" : "Sneha", "age" : 19, "branch" : "IT", "subjects" : [ "OS", "COA", "DBMS", "C++", "AI" ], "marks" : [ { "subject" : "COA", "total" : 36 }, { "subject" : "DBMS", "total" : 38 }, { "subject" : "OS", "total" : 42 } ], "grade" : "A", "attendance" : 75, "address" : "Sector 49, Gurgaon, Delhi", "projects" : [ { "title" : "AI based answersheet analyser.", "domain" : "AIML" }, { "title" : "Doctor appointment booking system.", "domain" : "Full-stack Web Development" } ] }

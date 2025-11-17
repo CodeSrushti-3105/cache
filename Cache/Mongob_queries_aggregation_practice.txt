@@ -1,0 +1,100 @@
+You’re working with a MongoDB database named entertainment and a collection named movies.
+
+Each document in movies contains:
+
+{
+  title: "string",
+  director: "string",
+  genre: "string",
+  rating: number,
+  year: number,
+  boxOffice: number
+}
+
+Aggregation Practice Questions
+
+Find the total number of movies directed by “Christopher Nolan”.
+Find the highest and lowest rated movie directed by “Christopher Nolan”.
+Calculate the average rating of movies directed by “James Cameron”.
+Find the total box office collection of all “Sci-Fi” movies.
+Display the number of movies released by each director.
+(Hint: $group by director and use $count or $sum: 1)
+Find the director who has the highest average movie rating.
+List all genres with their total box office collection, sorted by total in descending order.
+Find the average box office collection of movies released after 2010.
+Display the first movie and last movie (alphabetically by title) directed by “Christopher Nolan”.
+Create an index on the director field and show all indexes.
+
+show dbs;
+
+use entertainment;
+
+db.createCollection("movies");
+
+db.movies.insertMany([
+  {title:"Inception", director: "Christopher Nolan", genre:"Sci-Fi", rating : 9.0, year : 2010, boxOffice : 829},
+  {title:"Avatar", director: "James Cameron", genre:"Sci-Fi", rating : 8.0, year : 2009, boxOffice : 2923},
+  {title:"Titanic", director: "James Cameron", genre:"Romance", rating : 8.2, year : 1997, boxOffice : 2187},
+  {title:"The Terminator", director: "James Cameron", genre:"Action", rating : 8.4, year : 1982, boxOffice : 2110},
+  {title:"Dunkirk", director: "Christopher Nolan", genre:"Dunkirk", rating : 7.2, year : 2017, boxOffice : 653},
+]);
+
+// Find the total number of movies directed by “Christopher Nolan”.
+db.movies.aggregate([
+  {$match : {director : "Christopher Nolan"}},  
+  {$count : "Movies_by_CN"}
+]);
+
+// Find the highest and lowest rated movie directed by “Christopher Nolan”.
+db.movies.aggregate([
+  {$match : {director : "Christopher Nolan"}}, 
+  {$sort : {rating : 1}},
+  {$limit : 1}
+]);
+
+db.movies.aggregate([
+  {$match : {director : "Christopher Nolan"}}, 
+  {$sort : {rating : -1}},
+  {$limit : 1}
+]);
+
+// Calculate the average rating of movies directed by “James Cameron”.
+db.movies.aggregate([
+  {$match : {director: "James Cameron"}},
+  {$group : {_id : "director", avg_rating : {$avg : "$rating"}}}
+]);
+
+// Find the total box office collection of all “Sci-Fi” movies.
+db.movies.aggregate([
+  {$match : {genre: "Sci-Fi"}}  ,
+  {$group : {_id : "genre", total_collection : {$sum : "$boxOffice"}}}
+]);
+
+// Display the number of movies released by each director.
+db.movies.aggregate([
+  {$group : {_id: "director", total : {$sum : 1}}}  
+]);
+
+// Find the average box office collection of movies released after 2010.
+db.movies.aggregate([
+  {$match : {year : {$gte : 2010}}},  
+  {$group : {_id : "year", avg_box_office : {$avg : "$boxOffice"}}}
+]);
+
+// Display the first movie and last movie (alphabetically by title) directed by “Christopher Nolan”.
+db.movies.aggregate([
+  {$match : {director : "Christopher Nolan"}}  ,
+  {$sort : {title : 1}},
+  {$limit : 1}
+]);
+
+db.movies.aggregate([
+  {$match : {director : "Christopher Nolan"}}  ,
+  {$sort : {title : -1}},
+  {$limit : 1}
+]);
+
+// Create an index on the director field and show all indexes.
+db.movies.createIndex({director : -1});
+
+db.movies.getIndexes();
